@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Design
+
+L'apparence suit la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website` : neutres communs, un seul accent (violet, `--accent` / `--primary` dans `src/style.css`), titres en Bricolage Grotesque auto-hébergée (`src/fonts/`), cartes à filet supérieur, boutons pilule (rempli pour la seule action principale), préférences en bas à droite, monogramme « dE » sur l'accueil (`public/monogramme.svg`). Une couleur se déclare une seule fois avec `light-dark()`.
+
 ## Project
 
 KesKeJeVoeux is a real-time wishlist app forked from the structure of the sibling project DansMaHotte (Cloudflare Workers + Durable Objects + R2, no framework on the client). A list is a flat list of wishes (no categories): name, description, price, link, image (uploaded to R2, or an external image URL). Comments, commit messages and UI are in French; keep that convention.
