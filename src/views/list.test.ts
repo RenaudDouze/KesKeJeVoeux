@@ -937,7 +937,7 @@ describe("mountListView", () => {
       expect($("#menu").hidden).toBe(true);
     });
 
-    it("invité : thème et accessibilité ; propriétaire : aperçu en plus ; aperçu : retour à l'édition", async () => {
+    it("invité : pas de menu ; propriétaire : aperçu en plus ; aperçu : retour à l'édition", async () => {
       await mount();
       // Invité sans rien à proposer : pas de menu vide.
       expect($("#btn-menu").hidden).toBe(true);
@@ -960,6 +960,11 @@ describe("mountListView", () => {
       openMenu();
       expect($("#btn-menu").hidden).toBe(false);
       expect(actions()).toEqual(["edit"]);
+    });
+
+    it("lien en lecture ouvert sans la clé : pas de menu vide", async () => {
+      await mount(sampleState(), { preview: true });
+      expect($("#btn-menu").hidden).toBe(true);
     });
 
     it("le menu apparaît dès que l'installation devient possible", async () => {
