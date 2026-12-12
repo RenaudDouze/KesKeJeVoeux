@@ -1,58 +1,65 @@
+/* Famille douzeEnsemble (référence : DESIGN.md du dépôt Website) : neutres
+   communs, un seul accent (le violet de KesKeJeVoeux), titres en Bricolage
+   Grotesque auto-hébergée (licence OFL dans fonts/OFL.txt). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --bg: #f6f4f8;
-  --surface: #ffffff;
-  --surface-2: #f0ecf5;
-  --text: #221d2b;
-  --text-muted: #6d6578;
-  --border: #e4dfea;
-  --primary: #7a4cc2;
-  --primary-dark: #5f37a0;
-  --primary-contrast: #ffffff;
-  --accent: #d9488f;
-  --danger: #c4453a;
-  --online: #2f9e52;
-  --shadow: 0 1px 3px rgba(40, 20, 60, 0.08), 0 1px 2px rgba(40, 20, 60, 0.06);
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0f1419);
+  --surface: light-dark(#ffffff, #182029);
+  --text: light-dark(#05131d, #e8eaed);
+  --text-muted: light-dark(#3d4650, #b4bac2);
+  --border: light-dark(#d5d8dc, #3a424c);
+  --checked-bg: light-dark(#eef0f2, #26303a);
+  /* Accent : la teinte vive pour les filets et les fonds teintés, l'encre
+     (--primary) pour le texte, les contours et les contrôles. */
+  --accent: #7a4cc2;
+  --primary: light-dark(#7a4cc2, #9e7cd2);
+  --primary-contrast: light-dark(#ffffff, #0f1419);
+  --danger: light-dark(#c4453a, #e2685d);
+  --surface-2: light-dark(#eef0f2, #26303a);
+  --online: light-dark(#2f9e52, #45c072);
+  --shadow: 0 0.5rem 1.25rem light-dark(rgb(5 19 29 / 12%), rgb(0 0 0 / 40%));
+  --font-title: "Bricolage Grotesque", sans-serif;
+}
+
+/* Thème choisi : il l'emporte sur le réglage du système. */
+:root[data-theme="light"] {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15121a;
-    --surface: #1f1b26;
-    --surface-2: #2a2433;
-    --text: #efeaf5;
-    --text-muted: #a59cb2;
-    --border: #353042;
-    --primary: #a67ff0;
-    --primary-dark: #8c62da;
-    --primary-contrast: #160c26;
-    --accent: #f07ab4;
-    --danger: #e2685d;
-    --online: #45c072;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-:root[data-theme="dark"] {
-  --bg: #15121a;
-  --surface: #1f1b26;
-  --surface-2: #2a2433;
-  --text: #efeaf5;
-  --text-muted: #a59cb2;
-  --border: #353042;
-  --primary: #a67ff0;
-  --primary-dark: #8c62da;
-  --primary-contrast: #160c26;
-  --accent: #f07ab4;
-  --danger: #e2685d;
-  --online: #45c072;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-  color-scheme: dark;
+/* Animations coupées quand le système le demande. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 * {
   box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--font-title);
+  text-wrap: balance;
 }
 
 [hidden] {
@@ -87,7 +94,7 @@ select {
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0.5rem;
   padding: 0.65em 0.8em;
   width: 100%;
   min-width: 0;
@@ -112,12 +119,13 @@ a:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 0.4em;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 10px;
-  padding: 0.65em 1.1em;
+  border: 2px solid var(--border);
+  background: transparent;
+  border-radius: 2rem;
+  padding: 0.6em 1.1em;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+  transition: background-color 0.2s;
   white-space: nowrap;
 }
 
@@ -126,10 +134,26 @@ a:focus-visible,
   cursor: default;
 }
 
+.btn:hover,
+.btn:focus-visible {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
 .btn.primary {
   background: var(--primary);
-  color: var(--primary-contrast);
   border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+/* Mêlé à la couleur du texte : plus sombre le jour, plus clair la nuit. */
+.btn.primary:hover,
+.btn.primary:focus-visible {
+  background: color-mix(in srgb, var(--primary) 85%, var(--text));
+}
+
+/* Décollé du bouton, sinon l'anneau se confond avec le remplissage. */
+.btn.primary:focus-visible {
+  outline-offset: 2px;
 }
 
 .btn.small {
@@ -173,15 +197,15 @@ a:focus-visible,
 }
 
 .card {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-top: 0.25rem solid var(--accent);
+  border-radius: 0.75rem;
   padding: 1rem 1.1rem;
-  box-shadow: var(--shadow);
 }
 
 .card h2 {
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   margin: 0 0 0.8rem;
 }
 
@@ -194,23 +218,63 @@ a:focus-visible,
 
 .home {
   position: relative;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.5rem 1rem 5rem;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
 }
 
 .home-toolbar {
-  position: absolute;
-  top: 1rem;
+  position: fixed;
   right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 5;
   display: flex;
-  gap: 0.2rem;
+  gap: 0.5rem;
+}
+
+/* Bouton rond des préférences, commun à la famille : 44 px. */
+.home-toolbar .icon-btn {
+  font-size: 1.2rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.home-toolbar .icon-btn:hover,
+.home-toolbar .icon-btn:focus-visible {
+  border-color: var(--primary);
+}
+
+/* Monogramme douzeEnsemble, lien vers le site. */
+.monogram {
+  position: absolute;
+  top: 1.25rem;
+  left: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.monogram img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.monogram:hover,
+.monogram:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 0.2rem;
 }
 
 .home-header {
   text-align: center;
-  padding: 1.2rem 0 0.4rem;
+  padding: 2.5rem 0 0.5rem;
 }
 
 .home-header .logo {
@@ -219,8 +283,13 @@ a:focus-visible,
 }
 
 .home-header h1 {
-  margin: 0.3rem 0 0.2rem;
-  font-size: 1.6rem;
+  margin: 0.3rem 0 0.4rem;
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--primary);
+  overflow-wrap: anywhere;
 }
 
 .tagline {
@@ -250,15 +319,20 @@ a:focus-visible,
   align-items: center;
   gap: 0.6rem;
   text-align: left;
-  background: var(--surface-2);
-  border: 1px solid transparent;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
   padding: 0.6em 0.8em;
   cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.recent-open:hover {
-  border-color: var(--primary);
+/* Entièrement cliquable : elle se lève, comme les cartes-liens du site. */
+.recent-open:hover,
+.recent-open:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  box-shadow: var(--shadow);
+  transform: translateY(-0.125rem);
 }
 
 .recent-name {
@@ -279,8 +353,8 @@ a:focus-visible,
 }
 
 .mode-tag-edit {
-  background: var(--primary);
-  color: var(--primary-contrast);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: var(--text);
 }
 
 .mode-tag-read {
@@ -456,7 +530,6 @@ a:focus-visible,
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 0.75rem;
-  box-shadow: var(--shadow);
 }
 
 .wish.dragging {
@@ -531,7 +604,7 @@ a:focus-visible,
 
 .wish-price {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--primary);
   white-space: nowrap;
 }
 
@@ -633,7 +706,8 @@ a:focus-visible,
 
 .modal {
   background: var(--surface);
-  border-radius: 18px 18px 0 0;
+  border: 2px solid var(--border);
+  border-radius: 1.1rem 1.1rem 0 0;
   padding: 1.5rem;
   width: 100%;
   max-width: 480px;
@@ -644,7 +718,7 @@ a:focus-visible,
 
 @media (min-width: 560px) {
   .modal {
-    border-radius: 18px;
+    border-radius: 1.1rem;
   }
 }
 
@@ -858,9 +932,14 @@ a:focus-visible,
   padding: calc(0.7rem / var(--a11y-text-scale)) calc(0.8rem / var(--a11y-text-scale));
 }
 
+/* Contraste élevé : noir sur blanc ou blanc sur noir selon le thème. */
 :root[data-high-contrast] {
+  --bg: light-dark(#ffffff, #000000);
+  --surface: var(--bg);
+  --text: light-dark(#000000, #ffffff);
   --text-muted: var(--text);
   --border: var(--text);
+  --primary: light-dark(#603c99, #bca6e0);
 }
 
 :root[data-reduce-motion] *,
@@ -950,8 +1029,8 @@ a:focus-visible,
 }
 
 .reservation-mine .reservation-badge {
-  background: var(--primary);
-  color: var(--primary-contrast);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: var(--text);
 }
 
 .wish-reserved {
@@ -984,9 +1063,9 @@ a:focus-visible,
 }
 
 .sort-btn.active {
-  background: var(--primary);
   border-color: var(--primary);
-  color: var(--primary-contrast);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }
 
 /* Bandeaux PWA : nouvelle version disponible, hors ligne */

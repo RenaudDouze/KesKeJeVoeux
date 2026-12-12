@@ -34,7 +34,7 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: "standalone",
-        background_color: "#f6f4f8",
+        background_color: "#ffffff",
         theme_color: "#7a4cc2",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
@@ -43,6 +43,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // La police des titres et le monogramme sont mis en cache avec le
+        // reste, pour un affichage complet hors ligne.
+        globPatterns: ["**/*.{js,css,html,woff2,svg}"],
         // L'app est une SPA à une seule route ; le reste (API, WebSocket)
         // ne doit jamais être servi depuis le cache.
         navigateFallbackDenylist: [/^\/api\//],
