@@ -20,12 +20,11 @@ import { formatPrice, totalPrice } from "../lib/price";
 import { sortItems, type SortMode } from "../lib/sortItems";
 import { getSortPreference, setSortPreference } from "../lib/sortPreference";
 import { uploadErrorMessage } from "../lib/imageSize";
-import { cycleThemePreference, getThemePreference, themeLabel } from "../lib/theme";
 import { openShareModal } from "../components/shareModal";
 import { openItemModal, type ItemFormResult } from "../components/itemModal";
-import { openAccessibilityModal } from "../components/accessibilityModal";
+import { openPreferencesModal, preferencesButtonHtml } from "../components/preferencesModal";
 import { installApp } from "../components/installModal";
-import { canOfferInstall } from "../lib/install";
+import { canOfferInstall, onInstallAvailabilityChange } from "../lib/install";
 
 const UNDO_TIMEOUT_MS = 5000;
 /** Une erreur reste affichée plus longtemps, et se ferme à la main. */
@@ -109,6 +108,7 @@ export function mountListView(
         </div>
         <span class="presence" id="presence" role="status" title="Personnes connectées">${icons.users}<span id="presence-count">0</span></span>
         <button type="button" class="icon-btn" id="btn-share" aria-label="Partager" title="Partager">${icons.share}</button>
+        ${preferencesButtonHtml()}
         <div class="menu-wrap">
           <button type="button" class="icon-btn" id="btn-menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false">${icons.more}</button>
           <div class="menu" id="menu" role="menu" hidden></div>
@@ -250,6 +250,8 @@ export function mountListView(
     $<HTMLElement>("#presence").hidden = !connected;
     $<HTMLElement>("#btn-share").hidden = !state;
     $<HTMLElement>("#btn-add").hidden = !canEdit || !state;
+    // Sans rien à proposer (invité, appli non installable), pas de menu vide.
+    $<HTMLElement>("#btn-menu").hidden = !canEdit && !(opts.preview && storedKey) && !canOfferInstall();
 
     const banner = $<HTMLElement>("#mode-banner");
     banner.hidden = canEdit || !state;
@@ -477,12 +479,9 @@ export function mountListView(
 
   function renderMenu(): void {
     const menu = $<HTMLElement>("#menu");
-    const theme = getThemePreference();
     menu.innerHTML = `
       ${canEdit ? `<button type="button" role="menuitem" data-action="preview">${icons.eye} Voir comme un invité</button>` : ""}
       ${opts.preview && storedKey ? `<button type="button" role="menuitem" data-action="edit">${icons.edit} Revenir à l'édition</button>` : ""}
-      <button type="button" role="menuitem" data-action="theme">${icons.themeAuto} Thème : ${themeLabel(theme)}</button>
-      <button type="button" role="menuitem" data-action="a11y">${icons.accessibility} Accessibilité</button>
       ${canOfferInstall() ? `<button type="button" role="menuitem" data-action="install">${icons.install} Installer l'app</button>` : ""}
     `;
   }
@@ -509,12 +508,11 @@ export function mountListView(
     closeMenu();
     if (action === "preview") navigate(`/l/${code}?lecture`);
     else if (action === "edit") navigate(`/l/${code}`);
-    else if (action === "theme") cycleThemePreference();
-    else if (action === "a11y") openAccessibilityModal();
     else installApp();
   });
   document.addEventListener("click", onDocumentClick);
 
+  $("[data-preferences]").addEventListener("click", openPreferencesModal);
   $("#btn-back").addEventListener("click", () => navigate("/"));
   $("#btn-share").addEventListener("click", () => {
     // Le bouton est masqué tant que la liste n'est pas chargée (voir renderHeader).
@@ -625,7 +623,10 @@ export function mountListView(
       conn.connect();
     });
 
+  const unsubInstall = onInstallAvailabilityChange(() => renderHeader());
+
   return () => {
+    unsubInstall();
     for (const unsub of unsubs) unsub();
     conn.disconnect();
     disposeDnd?.();

@@ -72,12 +72,16 @@ vi.mock("../lib/http", () => ({
 
 const openShareModal = vi.fn();
 vi.mock("../components/shareModal", () => ({ openShareModal: (...a: unknown[]) => openShareModal(...a) }));
-const openAccessibilityModal = vi.fn();
-vi.mock("../components/accessibilityModal", () => ({ openAccessibilityModal: () => openAccessibilityModal() }));
+const openPreferencesModal = vi.fn();
+vi.mock("../components/preferencesModal", async (original) => ({
+  ...(await original<typeof import("../components/preferencesModal")>()),
+  openPreferencesModal: () => openPreferencesModal(),
+}));
 const installApp = vi.fn();
 vi.mock("../components/installModal", () => ({ installApp: () => installApp() }));
 let canInstall = false;
-vi.mock("../lib/install", () => ({ canOfferInstall: () => canInstall }));
+const installListeners = new Set<() => void>();
+vi.mock("../lib/install", () => ({ onInstallAvailabilityChange: (cb: () => void) => { installListeners.add(cb); return () => installListeners.delete(cb); }, canOfferInstall: () => canInstall }));
 const itemModalCalls: ItemModalOptions[] = [];
 vi.mock("../components/itemModal", () => ({ openItemModal: (o: ItemModalOptions) => itemModalCalls.push(o) }));
 vi.mock("../lib/id", () => ({ uid: () => "uid-1", randomToken: () => "token-1" }));
@@ -131,7 +135,7 @@ describe("mountListView", () => {
     confirmCalls.length = 0;
     itemModalCalls.length = 0;
     canInstall = false;
-    for (const fn of [openShareModal, openAccessibilityModal, installApp]) fn.mockReset();
+    for (const fn of [openShareModal, openPreferencesModal, installApp]) fn.mockReset();
     fetchListState.mockReset().mockResolvedValue(sampleState());
     uploadItemImage.mockReset().mockResolvedValue(undefined);
     deleteItemImage.mockReset().mockResolvedValue(undefined);
@@ -935,8 +939,8 @@ describe("mountListView", () => {
 
     it("invité : thème et accessibilité ; propriétaire : aperçu en plus ; aperçu : retour à l'édition", async () => {
       await mount();
-      openMenu();
-      expect(actions()).toEqual(["theme", "a11y"]);
+      // Invité sans rien à proposer : pas de menu vide.
+      expect($("#btn-menu").hidden).toBe(true);
       cleanup?.();
       document.body.innerHTML = "";
       root = document.createElement("div");
@@ -945,7 +949,8 @@ describe("mountListView", () => {
       const c = await mount(sampleState(), { editKey: KEY });
       c.emit("welcome", true);
       openMenu();
-      expect(actions()).toEqual(["preview", "theme", "a11y"]);
+      expect($("#btn-menu").hidden).toBe(false);
+      expect(actions()).toEqual(["preview"]);
       cleanup?.();
       document.body.innerHTML = "";
       root = document.createElement("div");
@@ -953,22 +958,31 @@ describe("mountListView", () => {
 
       await mount(sampleState(), { editKey: KEY, preview: true });
       openMenu();
-      expect(actions()).toEqual(["edit", "theme", "a11y"]);
+      expect($("#btn-menu").hidden).toBe(false);
+      expect(actions()).toEqual(["edit"]);
     });
 
-    it("libellé du thème courant, et installation proposée si possible", async () => {
-      localStorage.setItem("kkjv:theme", "dark");
-      canInstall = true;
+    it("le menu apparaît dès que l'installation devient possible", async () => {
       await mount();
+      expect($("#btn-menu").hidden).toBe(true);
+      canInstall = true;
+      for (const listener of installListeners) listener();
+      expect($("#btn-menu").hidden).toBe(false);
       openMenu();
-      expect($("#menu [data-action=theme]").textContent).toContain("Thème : Sombre");
-      expect(actions()).toEqual(["theme", "a11y", "install"]);
+      expect(actions()).toEqual(["install"]);
+      cleanup?.();
+      cleanup = undefined;
+      expect(installListeners.size).toBe(0);
+    });
+
+    it("le bouton des réglages, dans l'en-tête, ouvre le panneau", async () => {
+      await mount();
+      ($(".list-header [data-preferences]") as HTMLElement).click();
+      expect(openPreferencesModal).toHaveBeenCalledOnce();
     });
 
     it.each([
       ["preview", () => expect(navigate).toHaveBeenCalledWith("/l/ABCDEF?lecture")],
-      ["theme", () => expect(localStorage.getItem("kkjv:theme")).toBe("light")],
-      ["a11y", () => expect(openAccessibilityModal).toHaveBeenCalledOnce()],
       ["install", () => expect(installApp).toHaveBeenCalledOnce()],
     ])("l'action %s", async (action, check) => {
       canInstall = true;

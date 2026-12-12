@@ -3,13 +3,10 @@ import { forgetEditKey, forgetRecentList, getEditKey, getRecentLists, saveEditKe
 import { escapeHtml } from "../lib/dom";
 import { APP_VERSION } from "../lib/appVersion";
 import { icons } from "../lib/icons";
-import { cycleThemePreference, getThemePreference, themeLabel, type ThemePreference } from "../lib/theme";
-import { openAccessibilityModal } from "../components/accessibilityModal";
+import { openPreferencesModal, preferencesButtonHtml } from "../components/preferencesModal";
 import { wireConfirmClick } from "../lib/confirmClick";
 import { canOfferInstall, onInstallAvailabilityChange } from "../lib/install";
 import { installApp } from "../components/installModal";
-
-const THEME_ICON: Record<ThemePreference, string> = { system: icons.themeAuto, light: icons.sun, dark: icons.moon };
 
 export function mountHomeView(root: HTMLElement, navigate: (path: string) => void): () => void {
   render();
@@ -30,14 +27,10 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
     const recents = getRecentLists();
     const mine = recents.filter((r) => getEditKey(r.code) !== null);
     const others = recents.filter((r) => getEditKey(r.code) === null);
-    const theme = getThemePreference();
     root.innerHTML = `
       <div class="home">
         <a class="monogram" href="https://www.douzeensemble.fr/"><img src="${import.meta.env.BASE_URL}monogramme.svg" width="64" height="64" alt="Site douzeEnsemble" /></a>
-        <div class="home-toolbar">
-          <button type="button" class="icon-btn" id="btn-accessibility" aria-label="Accessibilité" title="Accessibilité">${icons.accessibility}</button>
-          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Thème : ${themeLabel(theme)}" title="Thème : ${themeLabel(theme)}">${THEME_ICON[theme]}</button>
-        </div>
+        ${preferencesButtonHtml()}
         <header class="home-header">
           <div class="logo">${icons.gift}</div>
           <h1>KesKeJeVoeux</h1>
@@ -84,11 +77,7 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
       </div>
     `;
 
-    root.querySelector("#theme-toggle")!.addEventListener("click", () => {
-      cycleThemePreference();
-      render();
-    });
-    root.querySelector("#btn-accessibility")!.addEventListener("click", openAccessibilityModal);
+    root.querySelector("[data-preferences]")!.addEventListener("click", openPreferencesModal);
     root.querySelector("#btn-install")?.addEventListener("click", installApp);
 
     root.querySelector("#create-form")!.addEventListener("submit", async (e) => {
