@@ -101,6 +101,15 @@ describe("mountHomeView", () => {
     vi.unstubAllGlobals();
   });
 
+  it("le monogramme douzeEnsemble mène au site et porte un nom accessible", () => {
+    mountHomeView(root, navigate);
+    const link = root.querySelector("a.monogram")!;
+    expect(link.getAttribute("href")).toBe("https://www.douzeensemble.fr/");
+    const img = link.querySelector("img")!;
+    expect(img.getAttribute("src")).toBe(`${import.meta.env.BASE_URL}monogramme.svg`);
+    expect(img.getAttribute("alt")).toBe("Site douzeEnsemble");
+  });
+
   it("affiche la version du projet en pied d'accueil (VER-09)", () => {
     mountHomeView(root, navigate);
     expect(root.querySelector(".app-version")?.textContent).toBe("Version 9.9.9-test");

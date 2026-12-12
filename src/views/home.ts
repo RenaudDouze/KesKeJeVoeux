@@ -33,6 +33,7 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
     const theme = getThemePreference();
     root.innerHTML = `
       <div class="home">
+        <a class="monogram" href="https://www.douzeensemble.fr/"><img src="${import.meta.env.BASE_URL}monogramme.svg" width="64" height="64" alt="Site douzeEnsemble" /></a>
         <div class="home-toolbar">
           <button type="button" class="icon-btn" id="btn-accessibility" aria-label="Accessibilité" title="Accessibilité">${icons.accessibility}</button>
           <button type="button" class="icon-btn" id="theme-toggle" aria-label="Thème : ${themeLabel(theme)}" title="Thème : ${themeLabel(theme)}">${THEME_ICON[theme]}</button>
