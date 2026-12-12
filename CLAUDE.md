@@ -2,6 +2,8 @@
 
 ## Design
 
+Thème et accessibilité : un seul bouton en haut à droite de chaque écran (`src/components/preferencesModal.ts`), jamais dans le menu ni flottant en bas.
+
 L'apparence suit la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website` : neutres communs, un seul accent (violet, `--accent` / `--primary` dans `src/style.css`), titres en Bricolage Grotesque auto-hébergée (`src/fonts/`), cartes à filet supérieur, boutons pilule (rempli pour la seule action principale), préférences en bas à droite, monogramme « dE » sur l'accueil (`public/monogramme.svg`). Une couleur se déclare une seule fois avec `light-dark()`.
 
 ## Project

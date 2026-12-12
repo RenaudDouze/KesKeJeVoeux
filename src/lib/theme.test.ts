@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { applyTheme, cycleThemePreference, getThemePreference, setThemePreference, themeLabel } from "./theme";
+import { applyTheme, getThemePreference, setThemePreference } from "./theme";
 
 describe("theme", () => {
   beforeEach(() => {
@@ -16,6 +16,11 @@ describe("theme", () => {
     it("lit la préférence stockée si valide", () => {
       localStorage.setItem("kkjv:theme", "dark");
       expect(getThemePreference()).toBe("dark");
+    });
+
+    it("lit aussi le thème clair enregistré", () => {
+      localStorage.setItem("kkjv:theme", "light");
+      expect(getThemePreference()).toBe("light");
     });
 
     it("retombe sur \"system\" si la valeur stockée est invalide", () => {
@@ -59,23 +64,6 @@ describe("theme", () => {
       setThemePreference("dark");
       expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
       spy.mockRestore();
-    });
-  });
-
-  describe("cycleThemePreference", () => {
-    it("boucle system → light → dark → system", () => {
-      expect(getThemePreference()).toBe("system");
-      expect(cycleThemePreference()).toBe("light");
-      expect(cycleThemePreference()).toBe("dark");
-      expect(cycleThemePreference()).toBe("system");
-    });
-  });
-
-  describe("themeLabel", () => {
-    it("traduit chaque valeur en libellé affiché", () => {
-      expect(themeLabel("system")).toBe("Auto");
-      expect(themeLabel("light")).toBe("Clair");
-      expect(themeLabel("dark")).toBe("Sombre");
     });
   });
 });

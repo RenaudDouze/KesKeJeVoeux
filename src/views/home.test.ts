@@ -25,8 +25,11 @@ vi.mock("../lib/storage", () => ({
   touchRecentList: (...a: unknown[]) => touchRecentList(...a),
 }));
 
-const openAccessibilityModal = vi.fn();
-vi.mock("../components/accessibilityModal", () => ({ openAccessibilityModal: () => openAccessibilityModal() }));
+const openPreferencesModal = vi.fn();
+vi.mock("../components/preferencesModal", async (original) => ({
+  ...(await original<typeof import("../components/preferencesModal")>()),
+  openPreferencesModal: () => openPreferencesModal(),
+}));
 
 const installApp = vi.fn();
 vi.mock("../components/installModal", () => ({ installApp: () => installApp() }));
@@ -92,7 +95,7 @@ describe("mountHomeView", () => {
     canInstall = false;
     availabilityListener = undefined;
     confirmCalls.length = 0;
-    for (const fn of [createList, fetchListState, forgetRecentList, forgetEditKey, saveEditKey, touchRecentList, openAccessibilityModal, installApp, unsubscribe]) fn.mockReset();
+    for (const fn of [createList, fetchListState, forgetRecentList, forgetEditKey, saveEditKey, touchRecentList, openPreferencesModal, installApp, unsubscribe]) fn.mockReset();
     navigate = vi.fn<(path: string) => void>();
     vi.stubGlobal("alert", vi.fn());
   });
@@ -180,30 +183,13 @@ describe("mountHomeView", () => {
     });
   });
 
-  describe("thème et accessibilité", () => {
-    it("le bouton de thème affiche l'icône du thème courant et cycle", () => {
-      const labels: string[] = [];
-      for (const [theme, label] of [["system", "Auto"], ["light", "Clair"], ["dark", "Sombre"]] as const) {
-        localStorage.setItem("kkjv:theme", theme);
-        mountHomeView(root, navigate);
-        const btn = root.querySelector("#theme-toggle")!;
-        expect(btn.getAttribute("aria-label")).toBe(`Thème : ${label}`);
-        expect(btn.getAttribute("title")).toBe(`Thème : ${label}`);
-        expect(btn.querySelector("svg")).not.toBeNull();
-        labels.push(btn.innerHTML.replace(/\s+/g, " "));
-      }
-      expect(new Set(labels).size).toBe(3);
-
-      localStorage.setItem("kkjv:theme", "system");
+  describe("réglages", () => {
+    it("le bouton des réglages ouvre le panneau", () => {
       mountHomeView(root, navigate);
-      (root.querySelector("#theme-toggle") as HTMLElement).click();
-      expect(root.querySelector("#theme-toggle")!.getAttribute("aria-label")).toBe("Thème : Clair");
-    });
-
-    it("le bouton d'accessibilité ouvre sa modale", () => {
-      mountHomeView(root, navigate);
-      (root.querySelector("#btn-accessibility") as HTMLElement).click();
-      expect(openAccessibilityModal).toHaveBeenCalledOnce();
+      const btn = root.querySelector("[data-preferences]") as HTMLButtonElement;
+      expect(btn.getAttribute("aria-label")).toBe("Apparence et accessibilité");
+      btn.click();
+      expect(openPreferencesModal).toHaveBeenCalledTimes(1);
     });
   });
 
