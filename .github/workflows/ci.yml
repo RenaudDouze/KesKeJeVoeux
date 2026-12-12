@@ -178,6 +178,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Le plugin Cloudflare écrit le client dans un dossier caché, que les
+      # actions d'upload ignorent : on le recopie dans dist/client.
+      - name: Rassembler le client construit
+        run: mkdir -p dist && cp -r .cloudflare/output/v1/workers/default/assets dist/client
       # Pas un vrai déploiement de preview (ça demanderait un hébergeur
       # tiers en plus de Cloudflare + un nouveau secret) : juste de quoi
       # télécharger et lancer le build en local pour relire une PR sans

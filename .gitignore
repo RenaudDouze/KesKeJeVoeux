@@ -11,3 +11,7 @@ test-results
 e2e/fixtures
 .stryker-tmp
 mutation-report
+
+.dev.vars*
+!.dev.vars.example
+.cloudflare/
