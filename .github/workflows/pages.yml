@@ -57,6 +57,10 @@ jobs:
           # dans vite.config.ts et src/lib/basePath.ts.
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build
+      # Le plugin Cloudflare écrit le client dans un dossier caché, que les
+      # actions d'upload ignorent : on le recopie dans dist/client.
+      - name: Rassembler le client construit
+        run: mkdir -p dist && cp -r .cloudflare/output/v1/workers/default/assets dist/client
       - name: Fallback SPA (routes /l/CODE rechargées ou ouvertes directement)
         # GitHub Pages n'a pas d'équivalent au `not_found_handling:
         # single-page-application` de Cloudflare : sans ceci, ouvrir ou

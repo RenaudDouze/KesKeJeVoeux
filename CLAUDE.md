@@ -64,3 +64,7 @@ No pull request is ever left waiting. For every change: push the branch, open th
 - `watchOffline()` shows an offline banner while `navigator.onLine` is false.
 - `e2e/offline.spec.ts` runs in the `offline` Playwright project against `npm run build && npm run preview` (port 4173): `vite dev` registers no service worker, so offline behaviour can only be tested on the production build.
 - `virtual:pwa-register` only exists in a Vite build: Vitest aliases it to `src/test/pwaRegisterShim.ts`.
+
+## Cloudflare config
+
+`cloudflare.config.ts` (`@cloudflare/vite-plugin` 2.x; `wrangler` can no longer deploy this build, which goes to `.cloudflare/output/`). The Durable Object is declared in `exports`, not in Wrangler `migrations`: once deployed this way there is no going back, nor rollback to an earlier version. `ci.yml` and `pages.yml` copy the built client into `dist/client` because upload actions skip hidden directories.

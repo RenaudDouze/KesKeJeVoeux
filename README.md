@@ -86,7 +86,7 @@ npm run test:e2e        # Playwright, contre `vite dev`
 
 ## Déployer
 
-- **Cloudflare** : `npm run deploy` (connecté via `npx wrangler login`, avec
+- **Cloudflare** : `npm run deploy` (connecté via `npx cf auth login`, avec
   un bucket R2 `keskejevoeux-item-images`), ou automatiquement via
   `.github/workflows/deploy.yml` après une CI verte sur `main` (secrets
   `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`, variable optionnelle

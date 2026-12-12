@@ -53,23 +53,23 @@ jobs:
 
       - name: Créer le bucket R2 des images (idempotent)
         # Contrairement aux Durable Objects/rate limiters déclarés dans
-        # wrangler.json, un bucket R2 doit exister avant le déploiement — il
-        # n'est pas créé automatiquement. Idempotent : ne fait rien s'il
-        # existe déjà, échoue sur toute autre erreur (ex: jeton sans les
-        # droits R2).
+        # cloudflare.config.ts, un bucket R2 doit exister avant le
+        # déploiement. On ne le crée que si sa lecture échoue ; toute erreur
+        # de création (ex: jeton sans les droits R2) arrête le déploiement.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
         run: |
-          set -eo pipefail
-          if ! npx wrangler r2 bucket create keskejevoeux-item-images 2>&1 | tee /tmp/r2-create.log; then
-            grep -qi "already exists" /tmp/r2-create.log || { cat /tmp/r2-create.log; exit 1; }
-          fi
+          npx cf r2 buckets get keskejevoeux-item-images ||
+            npx cf r2 buckets create --name keskejevoeux-item-images
 
-      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Déployer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
+        run: npx cf deploy --prebuilt
 
       - name: Vérification post-déploiement
         if: vars.DEPLOY_URL != ''

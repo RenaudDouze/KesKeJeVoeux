@@ -70,7 +70,7 @@ export default {
   // Tout le code testé : worker, utilitaires, composants et vues (voir
   // `targets` en tête de fichier).
   mutate: selected,
-  ignorePatterns: ["dist", "coverage", "mutation-report", "playwright-report", "test-results", ".wrangler"],
+  ignorePatterns: ["dist", "coverage", "mutation-report", "playwright-report", "test-results", ".wrangler", ".cloudflare"],
   thresholds: { high: 100, low: 100, break: 100 },
   tempDirName: ".stryker-tmp",
   cleanTempDir: true,

@@ -17,11 +17,9 @@ export default defineConfig({
     cloudflare(),
     // VitePWA isn't aware of @cloudflare/vite-plugin's separate worker
     // build environment, so it also drops registerSW.js/manifest.webmanifest
-    // next to the compiled Worker script (dist/<name>/) in addition to
-    // dist/client/ where they belong. Harmless: wrangler deploy only reads
-    // index.js (the `main` field) and the dist/client assets directory from
-    // that folder, never those two stray files, and neither ends up bundled
-    // inside index.js itself (verified after every dependency bump).
+    // next to the compiled Worker script (.cloudflare/output/.../bundle/) in
+    // addition to the assets directory where they belong. Harmless: neither
+    // ends up bundled inside index.js itself.
     VitePWA({
       registerType: "prompt",
       // Sert le manifest/service worker uniquement pour le build du client :
