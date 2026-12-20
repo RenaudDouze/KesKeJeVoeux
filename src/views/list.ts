@@ -16,7 +16,7 @@ import { escapeHtml } from "../lib/dom";
 import { icons } from "../lib/icons";
 import { wireConfirmClick } from "../lib/confirmClick";
 import { enableDragReorder } from "../lib/dnd";
-import { formatPrice, totalPrice } from "../lib/price";
+import { formatPrice } from "../lib/price";
 import { sortItems, type SortMode } from "../lib/sortItems";
 import { getSortPreference, setSortPreference } from "../lib/sortPreference";
 import { uploadErrorMessage } from "../lib/imageSize";
@@ -293,7 +293,8 @@ export function mountListView(
     message.hidden = items.length > 0;
     message.textContent = canEdit ? "Ta liste est vide. Ajoute ton premier souhait !" : "Cette liste est vide pour l'instant.";
     wishesEl.innerHTML = items.map(wishHtml).join("");
-    const total = totalPrice(items);
+    // Le total vient du serveur (ListState.total) : jamais recalculé ici.
+    const total = state.total ?? null;
     totalEl.hidden = total === null;
     totalEl.textContent = total === null ? "" : `Total : ${formatPrice(total)}`;
     wireItemActions();

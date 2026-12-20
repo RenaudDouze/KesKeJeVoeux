@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatPrice, parsePriceInput, totalPrice } from "./price";
+import { formatPrice, parsePriceInput } from "./price";
 
 it("formatPrice affiche deux décimales avec une virgule", () => {
   expect(formatPrice(12.5)).toBe("12,50 €");
@@ -21,16 +21,5 @@ describe("parsePriceInput", () => {
     expect(parsePriceInput("abc")).toBeUndefined();
     expect(parsePriceInput("-3")).toBeUndefined();
     expect(parsePriceInput("1,2,3")).toBeUndefined();
-  });
-});
-
-describe("totalPrice", () => {
-  it("additionne les prix renseignés", () => {
-    expect(totalPrice([{ price: 10.1 }, {}, { price: 0.2 }])).toBe(10.3);
-  });
-
-  it("renvoie null sans aucun prix", () => {
-    expect(totalPrice([{}, {}])).toBeNull();
-    expect(totalPrice([])).toBeNull();
   });
 });

@@ -449,13 +449,21 @@ describe("mountListView", () => {
       expect($("#state-message").textContent).toBe("Cette liste est vide pour l'instant.");
     });
 
-    it("total des prix : masqué sans prix, sinon somme arrondie", async () => {
-      const c = await mount(sampleState({ items: [makeItem({ id: "a" })] }));
+    it("total des prix : affiche celui du serveur, masqué quand il est nul ou absent", async () => {
+      const c = await mount(sampleState({ items: [makeItem({ id: "a" })], total: null }));
       expect($("#total").hidden).toBe(true);
       expect($("#total").textContent).toBe("");
-      emitState(c, sampleState({ items: [makeItem({ id: "a", price: 10.1 }), makeItem({ id: "b", price: 5.25, order: 1 }), makeItem({ id: "c", order: 2 })] }));
+      emitState(c, sampleState({ items: [makeItem({ id: "a", price: 10.1 }), makeItem({ id: "b", price: 5.25, order: 1 })], total: 15.35 }));
       expect($("#total").hidden).toBe(false);
       expect($("#total").textContent).toBe("Total : 15,35 €");
+      // Un état mis en cache avant l'introduction du total n'en a pas.
+      emitState(c, sampleState({ items: [makeItem({ id: "a", price: 10.1 })] }));
+      expect($("#total").hidden).toBe(true);
+    });
+
+    it("le total n'est jamais recalculé par le client : il affiche celui du serveur, même s'il diffère des prix", async () => {
+      await mount(sampleState({ items: [makeItem({ id: "a", price: 10 })], total: 99 }));
+      expect($("#total").textContent).toBe("Total : 99,00 €");
     });
 
     it("le propriétaire a modifier, supprimer et déplacer ; l'invité aucune action d'édition", async () => {
@@ -1211,7 +1219,7 @@ describe("mountListView", () => {
     });
 
     it("liste introuvable avec un cache : souhaits vidés et total masqué", async () => {
-      cacheListState(sampleState({ items: [makeItem({ id: "a", price: 10 })] }));
+      cacheListState(sampleState({ items: [makeItem({ id: "a", price: 10 })], total: 10 }));
       fetchListState.mockResolvedValue(null);
       cleanup = mountListView(root, "ABCDEF", { preview: false }, navigate);
       expect($("#total").hidden).toBe(false);

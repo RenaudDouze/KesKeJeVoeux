@@ -13,10 +13,3 @@ export function parsePriceInput(raw: string): number | null | undefined {
   if (!/^\d+([.,]\d+)?$/.test(trimmed)) return undefined;
   return Math.round(Number.parseFloat(trimmed.replace(",", ".")) * 100) / 100;
 }
-
-/** Somme des prix renseignés ; null s'il n'y en a aucun. */
-export function totalPrice(items: { price?: number }[]): number | null {
-  const priced = items.filter((i) => typeof i.price === "number");
-  if (priced.length === 0) return null;
-  return Math.round(priced.reduce((sum, i) => sum + (i.price as number), 0) * 100) / 100;
-}
