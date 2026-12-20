@@ -58,6 +58,11 @@ export interface ListState {
   items: Item[];
   createdAt: number;
   updatedAt: number;
+  /** Somme des prix renseignés, `null` s'il n'y en a aucun. Calculée par le
+   * serveur seul (`worker/reservations.ts`) dans chaque vue envoyée : le
+   * client l'affiche sans la recalculer. Absente de l'état stocké et d'un
+   * état mis en cache avant son introduction. */
+  total?: number | null;
 }
 
 /** Champs modifiables d'un souhait, communs à l'ajout et à la modification. */

@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { ListState, ClientMessage, ServerMessage } from "../shared/types";
 import { applyMessage, isAllowedFromClient, type Role } from "./reducer";
 import { verifyEditKey } from "./access";
-import { applyReservation, viewForRole, type Reservations } from "./reservations";
+import { applyReservation, viewForRole, withTotal, type Reservations } from "./reservations";
 import { deriveKey, encryptWithKey, decryptWithKey, type EncryptedPayload } from "./crypto";
 
 interface Env {
@@ -77,7 +77,7 @@ export class ListRoom extends DurableObject<Env> {
       this.editKeyHash = body.editKeyHash;
       await this.ctx.storage.put(EDIT_KEY_HASH_KEY, this.editKeyHash);
       await this.persist();
-      return Response.json(this.listState);
+      return Response.json(withTotal(this.listState));
     }
 
     if (request.method === "POST" && url.pathname === "/check-key") {
@@ -100,12 +100,12 @@ export class ListRoom extends DurableObject<Env> {
         return Response.json({ error: "bad request" }, { status: 400 });
       }
       await this.applyAndBroadcast(msg);
-      return Response.json(this.listState);
+      return Response.json(withTotal(this.listState));
     }
 
     if (request.method === "GET") {
       if (!this.listState) return Response.json({ error: "not found" }, { status: 404 });
-      return Response.json(this.listState);
+      return Response.json(withTotal(this.listState));
     }
 
     return new Response("not found", { status: 404 });

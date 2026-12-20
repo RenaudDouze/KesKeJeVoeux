@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyReservation, hashToken, isWellFormedToken, viewForRole, type Reservations } from "./reservations";
+import { applyReservation, hashToken, isWellFormedToken, totalPrice, viewForRole, withTotal, type Reservations } from "./reservations";
 import type { Item, ListState } from "../shared/types";
 
 const TOKEN_A = "a".repeat(32);
@@ -91,8 +91,15 @@ describe("viewForRole", () => {
   it("n'envoie aucune réservation au propriétaire, ni à son aperçu invité", () => {
     for (const role of ["editor", "preview"] as const) {
       const view = viewForRole(s, reservations, role);
-      expect(view).toBe(s);
+      expect(view).toEqual({ ...s, total: null });
       expect(JSON.stringify(view)).not.toContain("reserved");
+    }
+  });
+
+  it("calcule le total, pour chaque rôle", () => {
+    const priced = { ...s, items: [{ ...item("x"), price: 10.1 }, { ...item("y"), price: 0.2 }] };
+    for (const role of ["editor", "preview", "viewer"] as const) {
+      expect(viewForRole(priced, reservations, role).total).toBe(10.3);
     }
   });
 
@@ -115,5 +122,23 @@ describe("réservations : cas limites", () => {
   it("réserve un souhait existant parmi plusieurs", async () => {
     const result = await reserve(state("a", "b"), {}, "a", TOKEN_A);
     expect(result.ok).toBe(true);
+  });
+});
+
+describe("totalPrice et withTotal", () => {
+  it("additionne les prix renseignés, arrondis au centime", () => {
+    expect(totalPrice([{ price: 10.1 }, {}, { price: 0.2 }])).toBe(10.3);
+    expect(totalPrice([{ price: 0 }])).toBe(0);
+  });
+
+  it("renvoie null sans aucun prix", () => {
+    expect(totalPrice([{}, {}])).toBeNull();
+    expect(totalPrice([])).toBeNull();
+  });
+
+  it("withTotal ajoute le total sans modifier l'état", () => {
+    const base = state("x");
+    expect(withTotal(base)).toEqual({ ...base, total: null });
+    expect(base).not.toHaveProperty("total");
   });
 });

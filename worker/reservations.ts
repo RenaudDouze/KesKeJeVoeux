@@ -51,10 +51,24 @@ export async function applyReservation(
   return { ok: true, reservations: next };
 }
 
+/** Somme des prix renseignés ; null s'il n'y en a aucun. Seul calcul du total :
+ * le client affiche `ListState.total` sans le recalculer. */
+export function totalPrice(items: { price?: number }[]): number | null {
+  const priced = items.filter((i) => typeof i.price === "number");
+  if (priced.length === 0) return null;
+  return Math.round(priced.reduce((sum, i) => sum + (i.price as number), 0) * 100) / 100;
+}
+
+/** L'état avec son total calculé, pour toute réponse qui l'envoie à un client. */
+export function withTotal(state: ListState): ListState {
+  return { ...state, total: totalPrice(state.items) };
+}
+
 /** Vue de la liste selon le rôle : le propriétaire (édition ou aperçu)
  * reçoit l'état tel quel, sans aucune réservation ; les invités y voient
- * `reserved: true` sur les souhaits réservés. Jamais l'empreinte elle-même. */
+ * `reserved: true` sur les souhaits réservés. Jamais l'empreinte elle-même.
+ * Dans les deux cas, le total est ajouté par le serveur (`withTotal`). */
 export function viewForRole(state: ListState, reservations: Reservations, role: Role): ListState {
-  if (role !== "viewer") return state;
-  return { ...state, items: state.items.map((item) => (reservations[item.id] ? { ...item, reserved: true } : item)) };
+  if (role !== "viewer") return withTotal(state);
+  return withTotal({ ...state, items: state.items.map((item) => (reservations[item.id] ? { ...item, reserved: true } : item)) });
 }
